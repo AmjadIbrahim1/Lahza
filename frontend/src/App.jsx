@@ -4,7 +4,7 @@ import Register from "./components/Register";
 function App() {
   return (
     <Routes>
-      <Route path="/messenger">
+      <Route path="/">
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
       </Route>
