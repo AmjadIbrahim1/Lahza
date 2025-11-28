@@ -1,24 +1,19 @@
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
+const generateToken = require("../utils/generateToken");
 
+// Register
 const registerUser = async (req, res) => {
   try {
     const { username, email, password, image } = req.body;
 
-    // تحقق من وجود نفس الايميل
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({
-        errors: [
-          {
-            msg: "Email already exists", // رسالة واضحة للمستخدم
-            path: "email",
-          },
-        ],
+        errors: [{ msg: "Email already exists", path: "email" }],
       });
     }
 
-    // تشفير الباسورد وحفظ المستخدم
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = new User({
       username,
@@ -26,14 +21,15 @@ const registerUser = async (req, res) => {
       password: hashedPassword,
       image,
     });
-
     await newUser.save();
 
     return res.status(201).json({
       message: "User registered successfully",
-      username: newUser.username,
-      email: newUser.email,
-      image: newUser.image,
+      user: {
+        username: newUser.username,
+        email: newUser.email,
+        image: newUser.image,
+      },
     });
   } catch (err) {
     return res.status(500).json({
@@ -43,4 +39,48 @@ const registerUser = async (req, res) => {
   }
 };
 
-module.exports = { registerUser };
+// Login
+const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res
+        .status(400)
+        .json({ errors: [{ msg: "Invalid email", path: "email" }] });
+    }
+
+    const match = await bcrypt.compare(password, user.password);
+    if (!match) {
+      return res
+        .status(400)
+        .json({ errors: [{ msg: "Incorrect password", path: "password" }] });
+    }
+
+    const token = generateToken(user._id);
+
+    // إرسال التوكن في HttpOnly cookie
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 24 * 60 * 60 * 1000, // 1 يوم
+    });
+
+    return res.status(200).json({
+      message: "Login successful",
+      user: {
+        username: user.username,
+        email: user.email,
+        image: user.image,
+      },
+    });
+  } catch (err) {
+    return res
+      .status(500)
+      .json({ message: "Server error", errors: [{ msg: err.message }] });
+  }
+};
+
+module.exports = { registerUser, loginUser };

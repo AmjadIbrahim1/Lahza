@@ -1,16 +1,42 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-
+import { useDispatch, useSelector } from "react-redux";
+import { loginUserThunk } from "../features/userSlice";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 export default function Login() {
+  const dispatch = useDispatch();
+  const status = useSelector((state) => state.user.status);
+  const backendError = useSelector((state) => state.user.error);
+
   const {
     register,
     handleSubmit,
     formState: { errors },
+    setError,
   } = useForm();
 
-  const onSubmit = (data) => {
-    console.log("LOGIN DATA:", data);
+  const onSubmit = async (data) => {
+    try {
+      await dispatch(loginUserThunk(data)).unwrap();
+
+      // Toast نجاح عام
+      toast.success("✅ Login successful!");
+      console.log("✅ Login success");
+    } catch (err) {
+      // Toast فشل عام
+      toast.error("❌ Login failed");
+
+      // توزيع الأخطاء على الحقول فقط
+      if (err.errors && Array.isArray(err.errors)) {
+        err.errors.forEach((e) => {
+          if (e.path) setError(e.path, { message: e.msg });
+        });
+      } else if (err.message) {
+        setError("general", { message: err.message });
+      }
+    }
   };
 
   return (
@@ -20,19 +46,20 @@ export default function Login() {
           Welcome Back
         </h2>
 
+        {/* Backend errors */}
+        {backendError?.message && (
+          <p className="text-red-600 text-center mb-2">
+            {backendError.message}
+          </p>
+        )}
+
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
           {/* EMAIL */}
           <div>
             <label className="block text-purple-900 text-sm mb-1">Email</label>
             <input
               type="email"
-              {...register("email", {
-                required: "Email is required",
-                pattern: {
-                  value: /^[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i,
-                  message: "Invalid email format",
-                },
-              })}
+              {...register("email", { required: "Email is required" })}
               className="w-full px-4 py-2 rounded-lg border border-violet-200 focus:outline-none focus:ring-2 focus:ring-violet-300"
               placeholder="example@mail.com"
             />
@@ -48,14 +75,7 @@ export default function Login() {
             </label>
             <input
               type="password"
-              {...register("password", {
-                required: "Password is required",
-                pattern: {
-                  value: /^(?=.*[A-Za-z])(?=.*\d{2,})(?=.*[^A-Za-z0-9]).{10,}$/,
-                  message:
-                    "Password must be ≥ 10 chars, include letters, at least 2 numbers & 1 symbol",
-                },
-              })}
+              {...register("password", { required: "Password is required" })}
               className="w-full px-4 py-2 rounded-lg border border-violet-200 focus:outline-none focus:ring-2 focus:ring-violet-300"
               placeholder="********"
             />
@@ -66,20 +86,18 @@ export default function Login() {
 
           {/* LOGIN BUTTON */}
           <button
-            className="cursor-pointer w-full bg-violet-200 text-purple-900 font-semibold py-2 rounded-lg transition duration-300 
-            hover:bg-violet-100 hover:shadow-[0_0_10px_rgba(139,92,246,0.7)] hover:backdrop-blur-sm"
+            type="submit"
+            disabled={status === "loading"}
+            className="w-full bg-violet-200 text-purple-900 font-semibold py-2 rounded-lg hover:bg-violet-100 transition"
           >
-            Login
+            {status === "loading" ? "Logging in..." : "Login"}
           </button>
 
-          {/* NAVIGATE TO REGISTER */}
           <Link to="/register">
             <button
               type="button"
-              className="cursor-pointer w-full bg-fuchsia-50 text-purple-900 font-medium py-2 rounded-lg border border-violet-200 transition duration-300 
-              hover:bg-fuchsia-100 hover:shadow-[0_0_10px_rgba(139,92,246,0.7)] hover:backdrop-blur-sm"
+              className="w-full bg-fuchsia-50 text-purple-900 font-medium py-2 rounded-lg border border-violet-200 hover:bg-fuchsia-100 transition mt-2"
             >
-              
               Create New Account
             </button>
           </Link>

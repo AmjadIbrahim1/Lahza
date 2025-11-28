@@ -4,7 +4,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { registerUserThunk } from "../features/userSlice";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
-
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 export default function Register() {
   const [image, setImage] = useState(null);
   const [imageBase64, setImageBase64] = useState(null);
@@ -21,7 +22,6 @@ export default function Register() {
     watch,
     formState: { errors },
   } = useForm();
-  
 
   const passwordValue = watch("password");
 
@@ -42,9 +42,16 @@ export default function Register() {
 
     try {
       await dispatch(registerUserThunk(payload)).unwrap();
+
+      // Toast نجاح عام
+      toast.success("✅ Registration successful!");
+
       console.log("✅ Registered successfully:", payload);
     } catch (err) {
-      // توزيع الأخطاء على الحقول
+      // Toast فشل عام
+      toast.error("❌ Registration failed");
+
+      // توزيع الأخطاء على الحقول فقط (بدون Toast)
       if (err.errors && Array.isArray(err.errors)) {
         err.errors.forEach((e) => {
           if (e.path) setError(e.path, { message: e.msg });
@@ -63,7 +70,6 @@ export default function Register() {
         </h2>
 
         {/* General backend errors */}
-        
 
         {backendError && (
           <>
