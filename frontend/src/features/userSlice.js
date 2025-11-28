@@ -15,13 +15,13 @@ export const registerUserThunk = createAsyncThunk(
   "user/registerUser",
   async (userData, { rejectWithValue }) => {
     try {
-      // أي request لـ /api/register هيبعت للسيرفر على localhost:5000 عبر الـ proxy
       const response = await axios.post("/api/register", userData, {
         headers: { "Content-Type": "application/json" },
       });
       return response.data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || err.message);
+      // نرسل object كامل، مع التأكد من fallback
+      return rejectWithValue(err.response?.data || { message: err.message });
     }
   }
 );
@@ -48,13 +48,13 @@ const userSlice = createSlice({
       .addCase(registerUserThunk.fulfilled, (state, action) => {
         state.username = action.payload.username;
         state.email = action.payload.email;
-        state.password = action.payload.password;
+        state.password = "";
         state.image = action.payload.image;
         state.status = "succeeded";
       })
       .addCase(registerUserThunk.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.payload;
+        state.error = action.payload; // object { message, errors }
       });
   },
 });
