@@ -39,7 +39,7 @@ const registerUser = async (req, res) => {
     return res.status(201).json({
       message: "User registered successfully",
       user: {
-        _id: newUser._id, // ✅ إضافة _id
+        _id: newUser._id,
         username: newUser.username,
         email: newUser.email,
         image: newUser.image,
@@ -85,7 +85,7 @@ const loginUser = async (req, res) => {
     return res.status(200).json({
       message: "Login successful",
       user: {
-        _id: user._id, // ✅ إضافة _id
+        _id: user._id,
         username: user.username,
         email: user.email,
         image: user.image,
@@ -98,10 +98,31 @@ const loginUser = async (req, res) => {
   }
 };
 
+// ================= Logout =================
+const logoutUser = (req, res) => {
+  try {
+    // مسح الـ token cookie
+    res.clearCookie("token", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+    });
+
+    return res.status(200).json({
+      message: "Logged out successfully",
+    });
+  } catch (err) {
+    return res.status(500).json({
+      message: "Logout failed",
+      errors: [{ msg: err.message }],
+    });
+  }
+};
+
 // ================= Get all users =================
 const getAllUsers = async (req, res) => {
   try {
-    const users = await User.find().select("_id username email image"); // ✅ إضافة _id
+    const users = await User.find().select("_id username email image");
     res.status(200).json({ users });
   } catch (err) {
     res
@@ -116,7 +137,7 @@ const getCurrentUser = (req, res) => {
 
   res.status(200).json({
     user: {
-      _id: req.user._id, // ✅ إضافة _id
+      _id: req.user._id,
       username: req.user.username,
       email: req.user.email,
       image: req.user.image,
@@ -124,4 +145,10 @@ const getCurrentUser = (req, res) => {
   });
 };
 
-module.exports = { registerUser, loginUser, getAllUsers, getCurrentUser };
+module.exports = {
+  registerUser,
+  loginUser,
+  logoutUser,
+  getAllUsers,
+  getCurrentUser,
+};

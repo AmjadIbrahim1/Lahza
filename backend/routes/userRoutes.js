@@ -5,6 +5,7 @@ const router = express.Router();
 const {
   registerUser,
   loginUser,
+  logoutUser,
   getAllUsers,
   getCurrentUser,
 } = require("../controllers/userController");
@@ -15,6 +16,9 @@ router.post("/register", registerUser);
 
 // Login route
 router.post("/login", loginUser);
+
+// Logout route
+router.post("/logout", logoutUser);
 
 // Get all users route
 router.get("/users", getAllUsers);
