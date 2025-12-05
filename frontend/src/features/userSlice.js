@@ -1,5 +1,4 @@
 // frontend/src/features/userSlice.js
-
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
@@ -9,7 +8,7 @@ const initialState = {
   image: null,
   status: "idle",
   error: null,
-  allUsers: [], // هنا هنخزن كل المستخدمين
+  allUsers: [],
 };
 
 // =============== Register ===============
@@ -19,6 +18,7 @@ export const registerUserThunk = createAsyncThunk(
     try {
       const response = await axios.post("/api/register", userData, {
         headers: { "Content-Type": "application/json" },
+        withCredentials: true, // مهم جدًا
       });
       return response.data;
     } catch (err) {
@@ -48,10 +48,21 @@ export const fetchUsersThunk = createAsyncThunk(
   "user/fetchUsers",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axios.get("/api/users", {
-        withCredentials: true,
-      });
-      return response.data.users; // هنرجع array of users
+      const response = await axios.get("/api/users", { withCredentials: true });
+      return response.data.users;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: err.message });
+    }
+  }
+);
+
+// =============== Fetch Current User =================
+export const fetchCurrentUserThunk = createAsyncThunk(
+  "user/fetchCurrentUser",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axios.get("/api/me", { withCredentials: true });
+      return response.data.user;
     } catch (err) {
       return rejectWithValue(err.response?.data || { message: err.message });
     }
@@ -71,10 +82,9 @@ const userSlice = createSlice({
       state.allUsers = [];
     },
   },
-
   extraReducers: (builder) => {
-    // =============== Register ===============
     builder
+      // Register
       .addCase(registerUserThunk.pending, (state) => {
         state.status = "loading";
         state.error = null;
@@ -89,10 +99,8 @@ const userSlice = createSlice({
       .addCase(registerUserThunk.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload?.message || "Something went wrong";
-      });
-
-    // =============== Login ===============
-    builder
+      })
+      // Login
       .addCase(loginUserThunk.pending, (state) => {
         state.status = "loading";
         state.error = null;
@@ -107,18 +115,31 @@ const userSlice = createSlice({
       .addCase(loginUserThunk.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload?.message || "Something went wrong";
-      });
-
-    // =============== Fetch All Users ===============
-    builder
+      })
+      // Fetch all users
       .addCase(fetchUsersThunk.pending, (state) => {
         state.status = "loading";
       })
       .addCase(fetchUsersThunk.fulfilled, (state, action) => {
-        state.allUsers = action.payload; // خزّن كل المستخدمين
+        state.allUsers = action.payload;
         state.status = "succeeded";
       })
       .addCase(fetchUsersThunk.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload?.message;
+      })
+      // Fetch current user
+      .addCase(fetchCurrentUserThunk.pending, (state) => {
+        state.status = "loading";
+      })
+      .addCase(fetchCurrentUserThunk.fulfilled, (state, action) => {
+        const user = action.payload;
+        state.username = user.username;
+        state.email = user.email;
+        state.image = user.image;
+        state.status = "succeeded";
+      })
+      .addCase(fetchCurrentUserThunk.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload?.message;
       });

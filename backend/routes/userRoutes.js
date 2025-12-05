@@ -2,12 +2,16 @@
 const express = require("express");
 const router = express.Router();
 
-const { registerUser, loginUser , getAllUsers } = require("../controllers/userController");
-const registerValidator = require("../validators/registerValidator");
-const validate = require("../middleware/validationMiddleware");
+const {
+  registerUser,
+  loginUser,
+  getAllUsers,
+  getCurrentUser,
+} = require("../controllers/userController");
+const authMiddleware = require("../middleware/authMiddleware");
 
 // Register route
-router.post("/register", registerValidator, validate, registerUser);
+router.post("/register", registerUser);
 
 // Login route
 router.post("/login", loginUser);
@@ -15,5 +19,7 @@ router.post("/login", loginUser);
 // Get all users route
 router.get("/users", getAllUsers);
 
+// Get current logged-in user
+router.get("/me", authMiddleware, getCurrentUser);
 
 module.exports = router;

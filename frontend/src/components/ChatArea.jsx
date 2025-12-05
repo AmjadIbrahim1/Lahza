@@ -18,7 +18,7 @@ export default function ChatArea({
   messages,
   setMessages,
   toggleAbout,
-  showAbout,
+  // showAbout,
 }) {
   const [input, setInput] = useState("");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);

@@ -5,6 +5,7 @@ dotenv.config({ path: "./config/config.env" });
 const express = require("express");
 const bodyParser = require("body-parser");
 const cors = require("cors");
+const cookieParser = require("cookie-parser"); // ✅ استدعاء cookie-parser
 
 const connectDB = require("./config/database");
 const userRoutes = require("./routes/userRoutes");
@@ -17,9 +18,15 @@ const port = process.env.PORT || 5000;
 connectDB();
 
 // Middleware
-app.use(cors());
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
 app.use(bodyParser.json({ limit: "50mb" }));
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use(cookieParser()); // ✅ إضافة cookie-parser
 
 // Routes
 app.use("/api", userRoutes);

@@ -3,7 +3,7 @@ const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const generateToken = require("../utils/generateToken");
 
-// Register
+// ================= Register =================
 const registerUser = async (req, res) => {
   try {
     const { username, email, password, image } = req.body;
@@ -22,7 +22,19 @@ const registerUser = async (req, res) => {
       password: hashedPassword,
       image,
     });
+
     await newUser.save();
+
+    // إنشاء توكن
+    const token = generateToken(newUser._id);
+
+    // إرسال التوكن في HttpOnly cookie
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 24 * 60 * 60 * 1000, // 1 يوم
+    });
 
     return res.status(201).json({
       message: "User registered successfully",
@@ -40,7 +52,7 @@ const registerUser = async (req, res) => {
   }
 };
 
-// Login
+// ================= Login =================
 const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -65,7 +77,7 @@ const loginUser = async (req, res) => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "lax",
       maxAge: 24 * 60 * 60 * 1000, // 1 يوم
     });
 
@@ -84,11 +96,10 @@ const loginUser = async (req, res) => {
   }
 };
 
-// Get all users
+// ================= Get all users =================
 const getAllUsers = async (req, res) => {
   try {
     const users = await User.find().select("username email image");
-
     res.status(200).json({ users });
   } catch (err) {
     res
@@ -97,4 +108,11 @@ const getAllUsers = async (req, res) => {
   }
 };
 
-module.exports = { registerUser, loginUser , getAllUsers  };
+// ================= Get current user =================
+const getCurrentUser = (req, res) => {
+  if (!req.user) return res.status(401).json({ message: "Not authorized" });
+
+  res.status(200).json({ user: req.user });
+};
+
+module.exports = { registerUser, loginUser, getAllUsers, getCurrentUser };
