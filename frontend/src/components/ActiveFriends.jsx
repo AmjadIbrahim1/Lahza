@@ -1,4 +1,4 @@
-// ActiveFriends.jsx
+// frontend/src/components/ActiveFriends.jsx
 import React from "react";
 
 export default function ActiveFriends({ friends }) {

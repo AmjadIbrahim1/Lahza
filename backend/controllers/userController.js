@@ -1,3 +1,4 @@
+// backend/controllers/userController.js
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const generateToken = require("../utils/generateToken");
@@ -83,4 +84,17 @@ const loginUser = async (req, res) => {
   }
 };
 
-module.exports = { registerUser, loginUser };
+// Get all users
+const getAllUsers = async (req, res) => {
+  try {
+    const users = await User.find().select("username email image");
+
+    res.status(200).json({ users });
+  } catch (err) {
+    res
+      .status(500)
+      .json({ message: "Server error", errors: [{ msg: err.message }] });
+  }
+};
+
+module.exports = { registerUser, loginUser , getAllUsers  };

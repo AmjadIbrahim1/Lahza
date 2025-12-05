@@ -1,3 +1,4 @@
+// frontend/src/components/AboutPanel.jsx
 import React, { useState } from "react";
 
 export default function AboutPanel({ currentFriend, messages, show }) {
@@ -12,6 +13,7 @@ export default function AboutPanel({ currentFriend, messages, show }) {
   const sharedImages = (messages || [])
     .filter((msg) => msg.image)
     .map((msg) => msg.image);
+    
 
   return (
     <aside

@@ -1,3 +1,4 @@
+// frontend/src/components/Register.jsx
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";

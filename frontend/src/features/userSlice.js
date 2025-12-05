@@ -1,3 +1,5 @@
+// frontend/src/features/userSlice.js
+
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
@@ -7,9 +9,10 @@ const initialState = {
   image: null,
   status: "idle",
   error: null,
+  allUsers: [], // هنا هنخزن كل المستخدمين
 };
 
-// Thunk للتسجيل
+// =============== Register ===============
 export const registerUserThunk = createAsyncThunk(
   "user/registerUser",
   async (userData, { rejectWithValue }) => {
@@ -24,16 +27,31 @@ export const registerUserThunk = createAsyncThunk(
   }
 );
 
-// Thunk لتسجيل الدخول
+// =============== Login ===============
 export const loginUserThunk = createAsyncThunk(
   "user/loginUser",
   async (loginData, { rejectWithValue }) => {
     try {
       const response = await axios.post("/api/login", loginData, {
         headers: { "Content-Type": "application/json" },
-        withCredentials: true, // مهم جدًا للـ HttpOnly cookie
+        withCredentials: true,
       });
       return response.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: err.message });
+    }
+  }
+);
+
+// =============== Fetch All Users ===============
+export const fetchUsersThunk = createAsyncThunk(
+  "user/fetchUsers",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axios.get("/api/users", {
+        withCredentials: true,
+      });
+      return response.data.users; // هنرجع array of users
     } catch (err) {
       return rejectWithValue(err.response?.data || { message: err.message });
     }
@@ -50,10 +68,12 @@ const userSlice = createSlice({
       state.image = null;
       state.status = "idle";
       state.error = null;
+      state.allUsers = [];
     },
   },
+
   extraReducers: (builder) => {
-    // تسجيل المستخدم
+    // =============== Register ===============
     builder
       .addCase(registerUserThunk.pending, (state) => {
         state.status = "loading";
@@ -71,7 +91,7 @@ const userSlice = createSlice({
         state.error = action.payload?.message || "Something went wrong";
       });
 
-    // تسجيل الدخول
+    // =============== Login ===============
     builder
       .addCase(loginUserThunk.pending, (state) => {
         state.status = "loading";
@@ -87,6 +107,20 @@ const userSlice = createSlice({
       .addCase(loginUserThunk.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload?.message || "Something went wrong";
+      });
+
+    // =============== Fetch All Users ===============
+    builder
+      .addCase(fetchUsersThunk.pending, (state) => {
+        state.status = "loading";
+      })
+      .addCase(fetchUsersThunk.fulfilled, (state, action) => {
+        state.allUsers = action.payload; // خزّن كل المستخدمين
+        state.status = "succeeded";
+      })
+      .addCase(fetchUsersThunk.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload?.message;
       });
   },
 });
