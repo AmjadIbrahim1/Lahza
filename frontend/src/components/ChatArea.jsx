@@ -1,4 +1,3 @@
-// frontend/src/components/ChatArea.jsx
 import React, { useState, useRef, useEffect } from "react";
 import {
   Send,
@@ -18,7 +17,6 @@ export default function ChatArea({
   messages,
   setMessages,
   toggleAbout,
-  // showAbout,
 }) {
   const [input, setInput] = useState("");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -68,21 +66,24 @@ export default function ChatArea({
     setSelectedImages(selectedImages.filter((i) => i !== img));
   };
 
+  if (!currentFriend) return null;
+
+  const displayName = currentFriend.username || currentFriend.name || "Friend";
+  const displayImage =
+    currentFriend.image || userImage || "https://picsum.photos/40";
+
   return (
-    <div className={`flex-1 flex flex-col min-h-0 transition-all duration-300`}>
+    <div className="flex-1 flex flex-col min-h-0 transition-all duration-300">
       {/* Header */}
       <div
         className="p-4 border-b bg-purple-50 dark:bg-purple-50 border-violet-200 dark:border-purple-200 flex items-center justify-between cursor-pointer"
         onClick={toggleAbout}
       >
         <div className="flex items-center gap-3">
-          <img
-            src={currentFriend?.image || userImage}
-            className="w-10 h-10 rounded-full"
-          />
+          <img src={displayImage} className="w-10 h-10 rounded-full" />
           <div>
             <h2 className="font-semibold text-lg text-purple-900 dark:text-purple-900">
-              {currentFriend?.name || "Friend"}
+              {displayName}
             </h2>
             <span className="text-sm text-purple-600 dark:text-purple-300">
               Online
@@ -204,3 +205,4 @@ export default function ChatArea({
     </div>
   );
 }
+ 

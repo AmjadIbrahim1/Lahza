@@ -1,4 +1,3 @@
-// frontend/src/components/AboutPanel.jsx
 import React, { useState } from "react";
 
 export default function AboutPanel({ currentFriend, messages, show }) {
@@ -13,7 +12,6 @@ export default function AboutPanel({ currentFriend, messages, show }) {
   const sharedImages = (messages || [])
     .filter((msg) => msg.image)
     .map((msg) => msg.image);
-    
 
   return (
     <aside
@@ -26,11 +24,13 @@ export default function AboutPanel({ currentFriend, messages, show }) {
       {show && (
         <>
           <h3 className="font-semibold text-purple-900 dark:text-purple-900 text-lg mb-4">
-            About {currentFriend.name}
+            {currentFriend.username ||
+              currentFriend.name ||
+              "No friend selected"}
           </h3>
           <img
             src={currentFriend.image || "https://picsum.photos/40"}
-            alt={currentFriend.name}
+            alt={currentFriend.username || currentFriend.name}
             className="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
           />
           <div className="space-y-3 mb-4">
@@ -39,7 +39,7 @@ export default function AboutPanel({ currentFriend, messages, show }) {
                 Name
               </p>
               <p className="text-purple-900 dark:text-purple-900 font-medium">
-                {currentFriend.name}
+                {currentFriend.name || currentFriend.username}
               </p>
             </div>
             <div>
@@ -53,12 +53,12 @@ export default function AboutPanel({ currentFriend, messages, show }) {
                 Last Message
               </p>
               <p className="text-purple-900 dark:text-purple-900 font-medium">
-                {currentFriend.lastMessage}
+                {currentFriend.lastMessage || "No messages yet"}
               </p>
             </div>
           </div>
 
-          {/* Buttons with collapsible content */}
+          {/* Collapsible Sections */}
           <div className="space-y-2">
             <div>
               <button
