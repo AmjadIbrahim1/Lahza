@@ -1,3 +1,4 @@
+// backend/routes/userRoutes.js
 const express = require("express");
 const router = express.Router();
 
@@ -16,7 +17,7 @@ router.post("/register", registerUser);
 router.post("/login", loginUser);
 
 // Get all users route
-router.get("/users", authMiddleware, getAllUsers);
+router.get("/users", getAllUsers);
 
 // Get current logged-in user
 router.get("/me", authMiddleware, getCurrentUser);

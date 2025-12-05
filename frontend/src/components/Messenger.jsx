@@ -1,4 +1,3 @@
-// frontend/src/components/Messenger.jsx
 import { useSelector } from "react-redux";
 import React, { useState } from "react";
 import ActiveFriends from "./ActiveFriends";
@@ -11,35 +10,7 @@ export default function Messenger() {
   const userImage = image || "https://picsum.photos/40";
 
   const [currentFriend, setCurrentFriend] = useState(null);
-  const [messages, setMessages] = useState([]);
   const [showAbout, setShowAbout] = useState(false);
-
-  const allFriends = [
-    {
-      id: 1,
-      name: "Alice",
-      image: "https://picsum.photos/40?random=1",
-      lastMessage: "Hello!",
-    },
-    {
-      id: 2,
-      name: "Bob",
-      image: "https://picsum.photos/40?random=2",
-      lastMessage: "How are you?",
-    },
-    {
-      id: 3,
-      name: "Charlie",
-      image: "https://picsum.photos/40?random=3",
-      lastMessage: "See you soon",
-    },
-    {
-      id: 4,
-      name: "David",
-      image: "https://picsum.photos/40?random=4",
-      lastMessage: "Good morning",
-    },
-  ];
 
   const toggleAbout = () => setShowAbout(!showAbout);
 
@@ -48,7 +19,6 @@ export default function Messenger() {
       // نفس الصديق: إلغاء الاختيار
       setCurrentFriend(null);
       setShowAbout(false);
-      setMessages([]);
     } else {
       setCurrentFriend(friend);
       setShowAbout(true);
@@ -72,11 +42,6 @@ export default function Messenger() {
           </div>
         </div>
 
-        <ActiveFriends
-          friends={allFriends.slice(0, 3)}
-          handleSelectFriend={handleSelectFriend}
-          currentFriend={currentFriend}
-        />
         <FriendsList
           handleSelectFriend={handleSelectFriend}
           currentFriend={currentFriend}
@@ -90,15 +55,9 @@ export default function Messenger() {
             <ChatArea
               currentFriend={currentFriend}
               userImage={userImage}
-              messages={messages}
-              setMessages={setMessages}
               toggleAbout={toggleAbout}
             />
-            <AboutPanel
-              currentFriend={currentFriend}
-              messages={messages}
-              show={showAbout}
-            />
+            <AboutPanel currentFriend={currentFriend} show={showAbout} />
           </>
         ) : (
           <div className="flex-1 flex items-center justify-center text-purple-700 dark:text-purple-200 text-lg font-semibold">
