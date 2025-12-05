@@ -3,6 +3,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
 const initialState = {
+  _id: null, // ✅ إضافة _id
   username: "",
   email: "",
   image: null,
@@ -18,7 +19,7 @@ export const registerUserThunk = createAsyncThunk(
     try {
       const response = await axios.post("/api/register", userData, {
         headers: { "Content-Type": "application/json" },
-        withCredentials: true, // مهم جدًا
+        withCredentials: true,
       });
       return response.data;
     } catch (err) {
@@ -74,6 +75,7 @@ const userSlice = createSlice({
   initialState,
   reducers: {
     logout: (state) => {
+      state._id = null; // ✅ مسح _id
       state.username = "";
       state.email = "";
       state.image = null;
@@ -91,6 +93,7 @@ const userSlice = createSlice({
       })
       .addCase(registerUserThunk.fulfilled, (state, action) => {
         const user = action.payload.user;
+        state._id = user._id; // ✅ حفظ _id
         state.username = user.username;
         state.email = user.email;
         state.image = user.image;
@@ -107,6 +110,7 @@ const userSlice = createSlice({
       })
       .addCase(loginUserThunk.fulfilled, (state, action) => {
         const user = action.payload.user;
+        state._id = user._id; // ✅ حفظ _id
         state.username = user.username;
         state.email = user.email;
         state.image = user.image;
@@ -134,6 +138,7 @@ const userSlice = createSlice({
       })
       .addCase(fetchCurrentUserThunk.fulfilled, (state, action) => {
         const user = action.payload;
+        state._id = user._id; // ✅ حفظ _id
         state.username = user.username;
         state.email = user.email;
         state.image = user.image;

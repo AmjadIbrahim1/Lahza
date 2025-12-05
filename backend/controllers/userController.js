@@ -39,6 +39,7 @@ const registerUser = async (req, res) => {
     return res.status(201).json({
       message: "User registered successfully",
       user: {
+        _id: newUser._id, // ✅ إضافة _id
         username: newUser.username,
         email: newUser.email,
         image: newUser.image,
@@ -84,6 +85,7 @@ const loginUser = async (req, res) => {
     return res.status(200).json({
       message: "Login successful",
       user: {
+        _id: user._id, // ✅ إضافة _id
         username: user.username,
         email: user.email,
         image: user.image,
@@ -99,7 +101,7 @@ const loginUser = async (req, res) => {
 // ================= Get all users =================
 const getAllUsers = async (req, res) => {
   try {
-    const users = await User.find().select("username email image");
+    const users = await User.find().select("_id username email image"); // ✅ إضافة _id
     res.status(200).json({ users });
   } catch (err) {
     res
@@ -112,7 +114,14 @@ const getAllUsers = async (req, res) => {
 const getCurrentUser = (req, res) => {
   if (!req.user) return res.status(401).json({ message: "Not authorized" });
 
-  res.status(200).json({ user: req.user });
+  res.status(200).json({
+    user: {
+      _id: req.user._id, // ✅ إضافة _id
+      username: req.user.username,
+      email: req.user.email,
+      image: req.user.image,
+    },
+  });
 };
 
 module.exports = { registerUser, loginUser, getAllUsers, getCurrentUser };

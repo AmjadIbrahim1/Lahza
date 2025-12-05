@@ -1,6 +1,6 @@
 // frontend/src/App.jsx
 import { useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -11,6 +11,7 @@ import Login from "./components/Login";
 import Register from "./components/Register";
 import Messenger from "./components/Messenger";
 import ProtectedRoute from "./ProtectedRoute";
+import AuthRoute from "./AuthRoute";
 
 function App() {
   const dispatch = useDispatch();
@@ -23,10 +24,28 @@ function App() {
     <>
       <ToastContainer position="top-right" autoClose={3000} />
       <Routes>
-        <Route path="/" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        {/* Default route - redirect to register */}
+        <Route path="/" element={<Navigate to="/register" replace />} />
 
+        {/* Auth Routes - لو User مسجل دخول هيروح Messenger */}
+        <Route
+          path="/login"
+          element={
+            <AuthRoute>
+              <Login />
+            </AuthRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <AuthRoute>
+              <Register />
+            </AuthRoute>
+          }
+        />
+
+        {/* Protected Route - لازم User يكون مسجل دخول */}
         <Route
           path="/messenger"
           element={
@@ -35,6 +54,9 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        {/* 404 - أي route مش موجود */}
+        <Route path="*" element={<Navigate to="/register" replace />} />
       </Routes>
     </>
   );

@@ -11,10 +11,17 @@ const authMiddleware = async (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = await User.findById(decoded.id).select("username email image");
+    req.user = await User.findById(decoded.id).select(
+      "_id username email image"
+    ); // ✅ إضافة _id
+
+    if (!req.user) {
+      return res.status(401).json({ message: "User not found" });
+    }
+
     next();
   } catch (err) {
-    return res.status(401).json({ message: "Not authorized" });
+    return res.status(401).json({ message: "Not authorized, invalid token" });
   }
 };
 
