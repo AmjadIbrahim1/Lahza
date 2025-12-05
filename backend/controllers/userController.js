@@ -1,4 +1,3 @@
-// backend/controllers/userController.js
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const generateToken = require("../utils/generateToken");
@@ -25,15 +24,13 @@ const registerUser = async (req, res) => {
 
     await newUser.save();
 
-    // إنشاء توكن
     const token = generateToken(newUser._id);
 
-    // إرسال التوكن في HttpOnly cookie
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 24 * 60 * 60 * 1000, // 1 يوم
+      maxAge: 24 * 60 * 60 * 1000,
     });
 
     return res.status(201).json({
@@ -73,12 +70,11 @@ const loginUser = async (req, res) => {
 
     const token = generateToken(user._id);
 
-    // إرسال التوكن في HttpOnly cookie
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 24 * 60 * 60 * 1000, // 1 يوم
+      maxAge: 24 * 60 * 60 * 1000,
     });
 
     return res.status(200).json({

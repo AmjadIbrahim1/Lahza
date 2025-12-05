@@ -1,14 +1,14 @@
-// backend/server.js
 const dotenv = require("dotenv");
 dotenv.config({ path: "./config/config.env" });
 
 const express = require("express");
 const bodyParser = require("body-parser");
 const cors = require("cors");
-const cookieParser = require("cookie-parser"); // ✅ استدعاء cookie-parser
+const cookieParser = require("cookie-parser");
 
 const connectDB = require("./config/database");
 const userRoutes = require("./routes/userRoutes");
+const chatRoutes = require("./routes/chatRoutes");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -26,10 +26,11 @@ app.use(
 );
 app.use(bodyParser.json({ limit: "50mb" }));
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use(cookieParser()); // ✅ إضافة cookie-parser
+app.use(cookieParser());
 
 // Routes
 app.use("/api", userRoutes);
+app.use("/api", chatRoutes);
 
 // Test route
 app.get("/", (req, res) => {

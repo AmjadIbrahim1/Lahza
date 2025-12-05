@@ -1,3 +1,4 @@
+// frontend/src/components/ChatArea.jsx
 import React, { useState, useRef, useEffect } from "react";
 import {
   Send,
