@@ -3,7 +3,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
 const initialState = {
-  _id: null, // ✅ إضافة _id
+  _id: null,
   username: "",
   email: "",
   image: null,
@@ -44,6 +44,19 @@ export const loginUserThunk = createAsyncThunk(
   }
 );
 
+// =============== Logout ===============
+export const logoutUserThunk = createAsyncThunk(
+  "user/logoutUser",
+  async (_, { rejectWithValue }) => {
+    try {
+      await axios.post("/api/logout", {}, { withCredentials: true });
+      return true;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: err.message });
+    }
+  }
+);
+
 // =============== Fetch All Users ===============
 export const fetchUsersThunk = createAsyncThunk(
   "user/fetchUsers",
@@ -75,7 +88,7 @@ const userSlice = createSlice({
   initialState,
   reducers: {
     logout: (state) => {
-      state._id = null; // ✅ مسح _id
+      state._id = null;
       state.username = "";
       state.email = "";
       state.image = null;
@@ -93,7 +106,7 @@ const userSlice = createSlice({
       })
       .addCase(registerUserThunk.fulfilled, (state, action) => {
         const user = action.payload.user;
-        state._id = user._id; // ✅ حفظ _id
+        state._id = user._id;
         state.username = user.username;
         state.email = user.email;
         state.image = user.image;
@@ -110,7 +123,7 @@ const userSlice = createSlice({
       })
       .addCase(loginUserThunk.fulfilled, (state, action) => {
         const user = action.payload.user;
-        state._id = user._id; // ✅ حفظ _id
+        state._id = user._id;
         state.username = user.username;
         state.email = user.email;
         state.image = user.image;
@@ -119,6 +132,16 @@ const userSlice = createSlice({
       .addCase(loginUserThunk.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload?.message || "Something went wrong";
+      })
+      // Logout
+      .addCase(logoutUserThunk.fulfilled, (state) => {
+        state._id = null;
+        state.username = "";
+        state.email = "";
+        state.image = null;
+        state.status = "idle";
+        state.error = null;
+        state.allUsers = [];
       })
       // Fetch all users
       .addCase(fetchUsersThunk.pending, (state) => {
@@ -138,7 +161,7 @@ const userSlice = createSlice({
       })
       .addCase(fetchCurrentUserThunk.fulfilled, (state, action) => {
         const user = action.payload;
-        state._id = user._id; // ✅ حفظ _id
+        state._id = user._id;
         state.username = user.username;
         state.email = user.email;
         state.image = user.image;

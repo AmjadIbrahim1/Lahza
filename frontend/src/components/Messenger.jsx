@@ -16,7 +16,7 @@ import ChatArea from "./ChatArea";
 import AboutPanel from "./AboutPanel";
 import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { logout } from "../features/userSlice";
+import { logoutUserThunk } from "../features/userSlice";
 
 export default function Messenger() {
   const dispatch = useDispatch();
@@ -68,7 +68,7 @@ export default function Messenger() {
     return () => {
       disconnectSocket();
     };
-  }, [currentUserId, dispatch]); // ✅ removed currentFriend._id to avoid infinite loop
+  }, [currentUserId, dispatch]);
 
   // ==================== Friend Selection ====================
   const handleSelectFriend = (friend) => {
@@ -84,12 +84,17 @@ export default function Messenger() {
   const toggleAbout = () => setShowAbout(!showAbout);
 
   // ==================== Logout ====================
-  const handleLogout = () => {
-    disconnectSocket();
-    dispatch(logout());
-    dispatch(resetChat());
-    toast.success("Logged out successfully");
-    navigate("/login");
+  const handleLogout = async () => {
+    try {
+      disconnectSocket();
+      await dispatch(logoutUserThunk()).unwrap();
+      dispatch(resetChat());
+      toast.success("Logged out successfully");
+      navigate("/login");
+    } catch (error) {
+      toast.error("Logout failed");
+      console.error("Logout error:", error);
+    }
   };
 
   // ==================== Render ====================
