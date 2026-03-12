@@ -1,15 +1,14 @@
 // backend/socket/socketHandler.js
 const Message = require("../models/Message");
 const User = require("../models/User");
+const Friendship = require("../models/Friendship");
 
-// تخزين المستخدمين المتصلين
-const onlineUsers = new Map(); // userId -> socketId
+const onlineUsers = new Map();
 
 const socketHandler = (io) => {
   io.on("connection", (socket) => {
     console.log(`✅ User connected: ${socket.id}`);
 
-    // 1️⃣ المستخدم يسجل دخوله
     socket.on("user-online", async (userId) => {
       try {
         if (!userId) {
@@ -20,14 +19,12 @@ const socketHandler = (io) => {
         onlineUsers.set(userId, socket.id);
         socket.userId = userId;
 
-        // تحديث حالة المستخدم في DB
         await User.findByIdAndUpdate(userId, {
           isOnline: true,
           socketId: socket.id,
           lastSeen: new Date(),
         });
 
-        // إشعار كل المستخدمين
         io.emit("user-status-change", {
           userId,
           isOnline: true,
@@ -40,7 +37,6 @@ const socketHandler = (io) => {
       }
     });
 
-    // 2️⃣ إرسال رسالة
     socket.on("send-message", async (data) => {
       try {
         const { senderId, receiverId, text, image } = data;
@@ -50,7 +46,21 @@ const socketHandler = (io) => {
           return;
         }
 
-        // حفظ الرسالة في DB
+        // التحقق من الصداقة
+        const friendship = await Friendship.findOne({
+          $or: [
+            { requester: senderId, recipient: receiverId, status: "accepted" },
+            { requester: receiverId, recipient: senderId, status: "accepted" },
+          ],
+        });
+
+        if (!friendship) {
+          socket.emit("message-error", {
+            error: "You can only message friends",
+          });
+          return;
+        }
+
         const message = new Message({
           sender: senderId,
           receiver: receiverId,
@@ -62,13 +72,11 @@ const socketHandler = (io) => {
         await message.populate("sender", "username email image");
         await message.populate("receiver", "username email image");
 
-        // إرسال للمستقبل
         const receiverSocketId = onlineUsers.get(receiverId);
         if (receiverSocketId) {
           io.to(receiverSocketId).emit("receive-message", message);
         }
 
-        // إرسال للمرسل (تأكيد)
         socket.emit("message-sent", message);
 
         console.log(`📨 Message sent from ${senderId} to ${receiverId}`);
@@ -78,7 +86,6 @@ const socketHandler = (io) => {
       }
     });
 
-    // 3️⃣ المستخدم بيكتب (typing indicator)
     socket.on("typing-start", ({ senderId, receiverId }) => {
       try {
         const receiverSocketId = onlineUsers.get(receiverId);
@@ -103,7 +110,6 @@ const socketHandler = (io) => {
       }
     });
 
-    // 4️⃣ تحديث حالة القراءة (Read Receipts)
     socket.on("mark-as-read", async ({ messageIds, userId }) => {
       try {
         if (!messageIds || !Array.isArray(messageIds) || !userId) {
@@ -116,7 +122,6 @@ const socketHandler = (io) => {
           { isRead: true, readAt: new Date() }
         );
 
-        // إشعار المرسل
         const messages = await Message.find({ _id: { $in: messageIds } });
         messages.forEach((msg) => {
           const senderSocketId = onlineUsers.get(msg.sender.toString());
@@ -134,21 +139,46 @@ const socketHandler = (io) => {
       }
     });
 
-    // 5️⃣ قطع الاتصال (Disconnect)
+    // إشعار طلب صداقة
+    socket.on("friend-request-sent", ({ recipientId, notification }) => {
+      try {
+        const recipientSocketId = onlineUsers.get(recipientId);
+        if (recipientSocketId) {
+          io.to(recipientSocketId).emit("new-notification", notification);
+        }
+      } catch (err) {
+        console.error("❌ Error in friend-request-sent:", err.message);
+      }
+    });
+
+    // إشعار قبول الصداقة
+    socket.on(
+      "friend-request-accepted",
+      ({ requesterId, notification, friendship }) => {
+        try {
+          const requesterSocketId = onlineUsers.get(requesterId);
+          if (requesterSocketId) {
+            io.to(requesterSocketId).emit("new-notification", notification);
+            io.to(requesterSocketId).emit("friendship-accepted", friendship);
+          }
+        } catch (err) {
+          console.error("❌ Error in friend-request-accepted:", err.message);
+        }
+      }
+    );
+
     socket.on("disconnect", async () => {
       try {
         const userId = socket.userId;
         if (userId) {
           onlineUsers.delete(userId);
 
-          // تحديث حالة المستخدم
           await User.findByIdAndUpdate(userId, {
             isOnline: false,
             lastSeen: new Date(),
             socketId: null,
           });
 
-          // إشعار كل المستخدمين
           io.emit("user-status-change", {
             userId,
             isOnline: false,

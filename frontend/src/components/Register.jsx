@@ -4,13 +4,23 @@ import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { registerUserThunk } from "../features/userSlice";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  User,
+  Mail,
+  Lock,
+  Image as ImageIcon,
+  CheckCircle,
+  UserPlus,
+} from "lucide-react";
 import { toast } from "react-toastify";
 
 export default function Register() {
   const [image, setImage] = useState(null);
   const [imageBase64, setImageBase64] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -44,10 +54,10 @@ export default function Register() {
 
     try {
       await dispatch(registerUserThunk(payload)).unwrap();
-      toast.success("Registration successful!");
+      toast.success("🎉 Account created successfully!");
       navigate("/login");
     } catch (err) {
-      toast.error("Registration failed");
+      toast.error("❌ Registration failed");
       if (err.errors && Array.isArray(err.errors)) {
         err.errors.forEach((e) => {
           if (e.path) setError(e.path, { message: e.msg });
@@ -59,16 +69,43 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-violet-50 dark:bg-purple-100 p-4 transition-colors duration-300">
-      <div className="bg-white dark:bg-purple-50 shadow-xl rounded-2xl p-8 w-full max-w-md border border-violet-200 dark:border-purple-200">
-        <h2 className="text-2xl font-semibold text-purple-900 dark:text-purple-900 text-center mb-6">
-          Create Your Account
-        </h2>
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-slate-50 dark:bg-slate-900">
+      {/* Animated Background Blobs */}
+      <div className="blob blob-1"></div>
+      <div className="blob blob-2"></div>
+      <div className="blob blob-3"></div>
+
+      {/* Add animated-border-container class here */}
+      <div className="animated-border-container glass-effect rounded-3xl p-8 w-full max-w-md relative z-10 float-animation">
+        {/* Header */}
+        <div className="text-center mb-6">
+          <div
+            className="inline-flex items-center justify-center w-20 h-20 rounded-full mb-4 relative"
+            style={{
+              background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+              boxShadow: "0 10px 30px rgba(102, 126, 234, 0.4)",
+            }}
+          >
+            <UserPlus className="text-white" size={32} />
+            <div
+              className="absolute inset-0 rounded-full animate-ping opacity-20"
+              style={{
+                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+              }}
+            ></div>
+          </div>
+          <h2 className="text-3xl font-bold gradient-text mb-2">
+            Create Account
+          </h2>
+          <p className="text-slate-600 dark:text-slate-400 text-sm font-medium">
+            Join us and start your journey
+          </p>
+        </div>
 
         {backendError && (
-          <>
+          <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 rounded-lg slide-in-up">
             {backendError.message && (
-              <p className="text-red-500 dark:text-red-400 text-center mb-2">
+              <p className="text-red-700 dark:text-red-400 text-sm font-semibold">
                 {backendError.message}
               </p>
             )}
@@ -76,31 +113,42 @@ export default function Register() {
               backendError.errors.map((e, i) => (
                 <p
                   key={i}
-                  className="text-red-500 dark:text-red-400 text-center mb-1"
+                  className="text-red-600 dark:text-red-400 text-xs mt-1 font-medium"
                 >
                   {e.msg}
                 </p>
               ))}
-          </>
+          </div>
         )}
 
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
           {/* Username */}
           <div>
-            <label className="block text-purple-900 dark:text-purple-900 text-sm mb-1">
+            <label className="block text-slate-700 dark:text-cyan-500 text-sm font-bold mb-2 ml-1">
               Username
             </label>
-            <input
-              type="text"
-              {...register("username", {
-                required: "Username is required",
-                minLength: { value: 5, message: "Minimum 5 characters" },
-              })}
-              className="w-full px-4 py-2 rounded-lg border border-violet-200 dark:border-purple-200 bg-white dark:bg-purple-50 text-purple-900 dark:text-purple-900"
-              placeholder="Enter your username"
-            />
+            <div className="relative">
+              <User
+                className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500"
+                size={20}
+              />
+              <input
+                type="text"
+                {...register("username", {
+                  required: "Username is required",
+                  minLength: { value: 5, message: "Minimum 5 characters" },
+                  pattern: {
+                    value: /^[a-zA-Z0-9_]+$/,
+                    message: "Only letters, numbers and underscore allowed",
+                  },
+                })}
+                className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-purple-500 dark:focus:border-purple-400 transition-all duration-300 font-medium"
+                placeholder="johndoe"
+              />
+            </div>
             {errors.username && (
-              <p className="text-red-500 dark:text-red-400 text-xs">
+              <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 ml-1 font-semibold flex items-center gap-1">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500"></span>
                 {errors.username.message}
               </p>
             )}
@@ -108,23 +156,30 @@ export default function Register() {
 
           {/* Email */}
           <div>
-            <label className="block text-purple-900 dark:text-purple-900 text-sm mb-1">
+            <label className="block text-slate-700 dark:text-cyan-500 text-sm font-bold mb-2 ml-1">
               Email
             </label>
-            <input
-              type="email"
-              {...register("email", {
-                required: "Email is required",
-                pattern: {
-                  value: /^[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i,
-                  message: "Invalid email format",
-                },
-              })}
-              className="w-full px-4 py-2 rounded-lg border border-violet-200 dark:border-purple-200 bg-white dark:bg-purple-50 text-purple-900 dark:text-purple-900"
-              placeholder="example@mail.com"
-            />
+            <div className="relative">
+              <Mail
+                className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500"
+                size={20}
+              />
+              <input
+                type="email"
+                {...register("email", {
+                  required: "Email is required",
+                  pattern: {
+                    value: /^[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i,
+                    message: "Invalid email format",
+                  },
+                })}
+                className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-purple-500 dark:focus:border-purple-400 transition-all duration-300 font-medium"
+                placeholder="you@example.com"
+              />
+            </div>
             {errors.email && (
-              <p className="text-red-500 dark:text-red-400 text-xs">
+              <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 ml-1 font-semibold flex items-center gap-1">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500"></span>
                 {errors.email.message}
               </p>
             )}
@@ -132,10 +187,14 @@ export default function Register() {
 
           {/* Password */}
           <div>
-            <label className="block text-purple-900 dark:text-purple-900 text-sm mb-1">
+            <label className="block text-slate-700 dark:text-cyan-500 text-sm font-bold mb-2 ml-1">
               Password
             </label>
             <div className="relative">
+              <Lock
+                className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500"
+                size={20}
+              />
               <input
                 type={showPassword ? "text" : "password"}
                 {...register("password", {
@@ -147,19 +206,20 @@ export default function Register() {
                       "Must be ≥10 chars, include letters, 2+ numbers & 1 symbol",
                   },
                 })}
-                className="w-full px-4 py-2 rounded-lg border border-violet-200 dark:border-purple-200 bg-white dark:bg-purple-50 text-purple-900 dark:text-purple-900 pr-10"
-                placeholder="********"
+                className="w-full pl-12 pr-12 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-purple-500 dark:focus:border-purple-400 transition-all duration-300 font-medium"
+                placeholder="••••••••••"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-purple-500 dark:text-purple-200"
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-purple-500 dark:hover:text-purple-400 transition-colors"
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
             {errors.password && (
-              <p className="text-red-500 dark:text-red-400 text-xs">
+              <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 ml-1 font-semibold flex items-center gap-1">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500"></span>
                 {errors.password.message}
               </p>
             )}
@@ -167,30 +227,44 @@ export default function Register() {
 
           {/* Confirm Password */}
           <div>
-            <label className="block text-purple-900 dark:text-purple-900 text-sm mb-1">
+            <label className="block text-slate-700 dark:text-cyan-500 text-sm font-bold mb-2 ml-1">
               Confirm Password
             </label>
-            <input
-              type="password"
-              {...register("confirmPassword", {
-                required: "Please confirm password",
-                validate: (val) =>
-                  val === passwordValue || "Passwords do not match",
-              })}
-              className="w-full px-4 py-2 rounded-lg border border-violet-200 dark:border-purple-200 bg-white dark:bg-purple-50 text-purple-900 dark:text-purple-900"
-              placeholder="********"
-            />
+            <div className="relative">
+              <CheckCircle
+                className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500"
+                size={20}
+              />
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                {...register("confirmPassword", {
+                  required: "Please confirm password",
+                  validate: (val) =>
+                    val === passwordValue || "Passwords do not match",
+                })}
+                className="w-full pl-12 pr-12 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-purple-500 dark:focus:border-purple-400 transition-all duration-300 font-medium"
+                placeholder="••••••••••"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-purple-500 dark:hover:text-purple-400 transition-colors"
+              >
+                {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
             {errors.confirmPassword && (
-              <p className="text-red-500 dark:text-red-400 text-xs">
+              <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 ml-1 font-semibold flex items-center gap-1">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500"></span>
                 {errors.confirmPassword.message}
               </p>
             )}
           </div>
 
-          {/* Image */}
+          {/* Image Upload */}
           <div>
-            <label className="block text-purple-900 dark:text-purple-900 text-sm mb-1">
-              Select Image
+            <label className="block text-slate-700 dark:text-cyan-500 text-sm font-bold mb-2 ml-1">
+              Profile Picture
             </label>
             <div className="flex items-center gap-4">
               <input
@@ -198,49 +272,79 @@ export default function Register() {
                 accept="image/*"
                 className="hidden"
                 id="image-upload"
-                {...register("image", { required: "Image is required" })}
+                {...register("image", {
+                  required: "Profile picture is required",
+                })}
                 onChange={handleImageChange}
               />
               <label
                 htmlFor="image-upload"
-                className="cursor-pointer bg-purple-100 dark:bg-purple-50 hover:bg-purple-200 dark:hover:bg-purple-200 px-4 py-2 rounded-lg border border-violet-200 dark:border-purple-200 text-purple-900 dark:text-purple-900"
+                className="flex-1 cursor-pointer bg-white dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-slate-700/50 border-2 border-dashed border-slate-300 dark:border-slate-600 hover:border-purple-500 dark:hover:border-purple-400 px-4 py-3 rounded-xl text-slate-700 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-300 flex items-center justify-center gap-2 font-semibold"
               >
-                Choose File
+                <ImageIcon size={20} />
+                <span>Choose Image</span>
               </label>
-              <div className="w-12 h-12 rounded-full border flex items-center justify-center overflow-hidden border-violet-200 dark:border-purple-200">
+              <div className="w-16 h-16 rounded-2xl border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center overflow-hidden bg-white dark:bg-slate-800 hover-scale">
                 {image ? (
-                  <img src={image} className="w-full h-full" />
+                  <img
+                    src={image}
+                    className="w-full h-full object-cover"
+                    alt="Preview"
+                  />
                 ) : (
-                  <div className="w-4 h-4 border rounded-full border-purple-300 dark:border-purple-600"></div>
+                  <User
+                    size={24}
+                    className="text-slate-400 dark:text-slate-500"
+                  />
                 )}
               </div>
             </div>
             {errors.image && (
-              <p className="text-red-500 dark:text-red-400 text-xs">
+              <p className="text-red-600 dark:text-red-400 text-xs mt-1.5 ml-1 font-semibold flex items-center gap-1">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500"></span>
                 {errors.image.message}
               </p>
             )}
           </div>
 
-          {/* Submit */}
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={status === "loading"}
-            className="w-full bg-violet-300 dark:bg-purple-600 text-purple-900 dark:text-purple-100 font-semibold py-2 rounded-lg hover:bg-violet-200 dark:hover:bg-purple-500 transition-colors"
+            className="w-full btn-gradient text-white font-bold py-3.5 rounded-xl hover:shadow-lg transform hover:scale-[1.02] transition-all duration-300 flex items-center justify-center gap-2 mt-6 disabled:opacity-70 disabled:cursor-not-allowed text-base"
           >
-            {status === "loading" ? "Registering..." : "Register"}
+            {status === "loading" ? (
+              <>
+                <div className="spinner w-5 h-5 rounded-full border-2"></div>
+                <span>Creating Account...</span>
+              </>
+            ) : (
+              <>
+                <UserPlus size={20} />
+                <span>Create Account</span>
+              </>
+            )}
           </button>
 
           {/* Login Link */}
-          <Link to="/login">
-            <button
-              type="button"
-              className="w-full bg-fuchsia-50 dark:bg-purple-50 border border-violet-200 dark:border-purple-200 text-purple-900 dark:text-purple-900 font-medium py-2 rounded-lg hover:bg-fuchsia-100 dark:hover:bg-purple-200 transition-colors"
-            >
-              Login
-            </button>
-          </Link>
+          <div className="mt-6 text-center">
+            <p className="text-slate-600 dark:text-slate-400 text-sm font-medium mb-3">
+              Already have an account?
+            </p>
+            <Link to="/login">
+              <button
+                type="button"
+                className="w-full bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold py-3.5 rounded-xl border-2 border-slate-300 dark:border-slate-600 hover:border-purple-400 dark:hover:border-purple-500 hover:bg-purple-50 dark:hover:bg-slate-700/50 transition-all duration-300 transform hover:scale-[1.02] text-base"
+              >
+                Sign In
+              </button>
+            </Link>
+          </div>
         </form>
+
+        {/* Decorative Elements */}
+        <div className="absolute -top-4 -right-4 w-24 h-24 bg-purple-300 dark:bg-purple-600 rounded-full opacity-20 blur-2xl"></div>
+        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-pink-300 dark:bg-pink-600 rounded-full opacity-20 blur-2xl"></div>
       </div>
     </div>
   );

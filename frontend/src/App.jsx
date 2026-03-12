@@ -1,7 +1,7 @@
 // frontend/src/App.jsx
 import { useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -12,9 +12,11 @@ import Register from "./components/Register";
 import Messenger from "./components/Messenger";
 import ProtectedRoute from "./ProtectedRoute";
 import AuthRoute from "./AuthRoute";
+import ThemeToggle from "./components/ThemeToggle";
 
 function App() {
   const dispatch = useDispatch();
+  const { mode } = useSelector((state) => state.theme);
 
   useEffect(() => {
     dispatch(fetchCurrentUserThunk());
@@ -22,12 +24,40 @@ function App() {
 
   return (
     <>
-      <ToastContainer position="top-right" autoClose={3000} />
+      <ThemeToggle />
+
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={true}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme={mode}
+        style={{
+          fontSize: "14px",
+          fontWeight: "500",
+          marginTop: "70px",
+        }}
+        toastStyle={{
+          borderRadius: "16px",
+          boxShadow:
+            mode === "dark"
+              ? "0 10px 30px rgba(0, 0, 0, 0.5)"
+              : "0 10px 30px rgba(0, 0, 0, 0.15)",
+          border:
+            mode === "dark"
+              ? "1px solid rgba(255, 255, 255, 0.1)"
+              : "1px solid rgba(0, 0, 0, 0.05)",
+        }}
+      />
+
       <Routes>
-        {/* Default route - redirect to register */}
         <Route path="/" element={<Navigate to="/register" replace />} />
 
-        {/* Auth Routes - لو User مسجل دخول هيروح Messenger */}
         <Route
           path="/login"
           element={
@@ -45,7 +75,6 @@ function App() {
           }
         />
 
-        {/* Protected Route - لازم User يكون مسجل دخول */}
         <Route
           path="/messenger"
           element={
@@ -55,7 +84,6 @@ function App() {
           }
         />
 
-        {/* 404 - أي route مش موجود */}
         <Route path="*" element={<Navigate to="/register" replace />} />
       </Routes>
     </>

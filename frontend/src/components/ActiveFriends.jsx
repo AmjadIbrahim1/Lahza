@@ -10,7 +10,7 @@ export default function ActiveFriends({
 
   return (
     <div className="px-4 py-2">
-      <h3 className="text-sm text-purple-700 dark:text-purple-200 font-medium mb-2">
+      <h3 className="text-sm text-purple-700 dark:text-purple-400 font-medium mb-2">
         Active now
       </h3>
       <div className="flex gap-3 overflow-x-auto pb-2">
@@ -25,12 +25,12 @@ export default function ActiveFriends({
               <div className="relative">
                 <img
                   src={friend.image}
-                  className="w-10 h-10 rounded-full"
+                  className="w-10 h-10 rounded-full border-2 border-white dark:border-gray-700 hover-scale transition-all duration-300"
                   alt={friend.name}
                 />
-                <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full group-hover:bg-green-400 transition-colors duration-200"></span>
+                <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full group-hover:bg-green-400 transition-colors duration-200 status-online"></span>
               </div>
-              <span className="text-xs text-purple-900 dark:text-purple-900 mt-1">
+              <span className="text-xs text-gray-700 dark:text-cyan-500 mt-1 font-medium">
                 {friend.name}
               </span>
             </div>

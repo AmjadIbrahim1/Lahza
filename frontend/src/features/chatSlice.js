@@ -7,6 +7,7 @@ const initialState = {
   onlineUsers: {}, // { userId: { isOnline, lastSeen } }
   typingUsers: {}, // { userId: boolean }
   unreadCounts: {}, // { friendId: count }
+  lastMessages: {}, // { friendId: { text, timestamp, senderId } }
   status: "idle",
   error: null,
 };
@@ -20,6 +21,21 @@ export const fetchConversation = createAsyncThunk(
         withCredentials: true,
       });
       return { friendId, messages: response.data.messages };
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: err.message });
+    }
+  }
+);
+
+// ✅ جلب عدد الرسائل غير المقروءة
+export const fetchUnreadCounts = createAsyncThunk(
+  "chat/fetchUnreadCounts",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axios.get("/api/messages/unread/counts", {
+        withCredentials: true,
+      });
+      return response.data.unreadCounts;
     } catch (err) {
       return rejectWithValue(err.response?.data || { message: err.message });
     }
@@ -71,6 +87,13 @@ const chatSlice = createSlice({
         state.conversations[friendId] = [];
       }
       state.conversations[friendId].push(message);
+
+      // ✅ تحديث آخر رسالة
+      state.lastMessages[friendId] = {
+        text: message.text || "Image",
+        timestamp: message.createdAt,
+        senderId: message.sender._id,
+      };
     },
 
     // استقبال رسالة من Socket
@@ -83,8 +106,15 @@ const chatSlice = createSlice({
       }
       state.conversations[friendId].push(message);
 
-      // زيادة عدد الرسائل غير المقروءة
+      // ✅ زيادة عدد الرسائل غير المقروءة
       state.unreadCounts[friendId] = (state.unreadCounts[friendId] || 0) + 1;
+
+      // ✅ تحديث آخر رسالة
+      state.lastMessages[friendId] = {
+        text: message.text || "Image",
+        timestamp: message.createdAt,
+        senderId: message.sender._id,
+      };
     },
 
     // تحديث حالة المستخدم (Online/Offline)
@@ -114,7 +144,7 @@ const chatSlice = createSlice({
       });
     },
 
-    // مسح عداد الرسائل غير المقروءة
+    // ✅ مسح عداد الرسائل غير المقروءة
     clearUnreadCount: (state, action) => {
       const friendId = action.payload;
       state.unreadCounts[friendId] = 0;
@@ -133,10 +163,24 @@ const chatSlice = createSlice({
         const { friendId, messages } = action.payload;
         state.conversations[friendId] = messages;
         state.status = "succeeded";
+
+        // ✅ تحديث آخر رسالة من المحادثة
+        if (messages.length > 0) {
+          const lastMsg = messages[messages.length - 1];
+          state.lastMessages[friendId] = {
+            text: lastMsg.text || "Image",
+            timestamp: lastMsg.createdAt,
+            senderId: lastMsg.sender._id,
+          };
+        }
       })
       .addCase(fetchConversation.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload?.message;
+      })
+      // ✅ جلب عدد الرسائل غير المقروءة
+      .addCase(fetchUnreadCounts.fulfilled, (state, action) => {
+        state.unreadCounts = action.payload;
       })
       // إرسال رسالة
       .addCase(sendMessageAPI.fulfilled, (state, action) => {
