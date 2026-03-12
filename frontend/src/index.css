@@ -517,6 +517,7 @@
 .dark .animated-border-container::after {
   opacity: 0.6;
   filter: blur(25px);
+
   
 }
 
