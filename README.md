@@ -1,4 +1,4 @@
-# 💬 ChatSync — Real-Time Messaging App
+# 💬 Lahza — Real-Time Messaging App
 
 A full-stack real-time chat application built with the MERN stack and Socket.io. ChatSync supports live messaging, friendship management, notifications, media sharing, and a beautiful responsive UI with dark/light mode.
 
@@ -283,7 +283,7 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 
 ---
 
-## 👤 Author
+## 👤 Amjad Ibrahim
 
 Built with ❤️ using the MERN Stack + Socket.io
 
